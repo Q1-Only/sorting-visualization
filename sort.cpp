@@ -381,6 +381,11 @@ int Ask(const string &Prompt, int Low, int High, int Default) {
 		cout << "  expected a number in " << Low << ".." << High << "\n";
 	}
 }
+bool ParseOne(const string &Choice, int Low, int High, int &Value) {
+	stringstream Stream(Choice.substr(1));
+	char Extra;
+	return (Stream >> Value) && !(Stream >> Extra) && Value >= Low && Value <= High;
+}
 void InputData() {
 	cout << "\033[2J\033[H  \033[1;97mMANUAL INPUT\033[0m\n\n";
 	int Amount = Ask("  how many values (5-32): ", 5, 32, N);
@@ -423,13 +428,25 @@ int main() {
 		} else if (C == 'm') {
 			InputData();
 		} else if (C == 'n') {
-			cout << "\033[2J\033[H  \033[1;97mSET SIZE\033[0m\n\n";
-			N = Ask("  size (5-32): ", 5, 32, N);
-			RandomData();
+			int Value;
+			if (ParseOne(Choice, 5, 32, Value)) {
+				N = Value;
+				RandomData();
+			} else {
+				cout << "\033[2J\033[H  \033[1;97mSET SIZE\033[0m\n\n";
+				N = Ask("  size (5-32): ", 5, 32, N);
+				RandomData();
+			}
 		} else if (C == 's') {
-			cout << "\033[2J\033[H  \033[1;97mSET SPEED\033[0m\n\n";
-			Speed = Ask("  speed 1 (slow) .. 9 (fast): ", 1, 9, Speed);
-			DelayMs = SpeedDelay[Speed];
+			int Value;
+			if (ParseOne(Choice, 1, 9, Value)) {
+				Speed = Value;
+				DelayMs = SpeedDelay[Speed];
+			} else {
+				cout << "\033[2J\033[H  \033[1;97mSET SPEED\033[0m\n\n";
+				Speed = Ask("  speed 1 (slow) .. 9 (fast): ", 1, 9, Speed);
+				DelayMs = SpeedDelay[Speed];
+			}
 		} else {
 			cout << "\n  unknown choice\n";
 			WaitEnter("Press Enter to continue...");
